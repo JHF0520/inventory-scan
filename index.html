@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庫存盤點（即時掃描）</title>
+<title>盤點系統</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>body{font-family:-apple-system,"PingFang TC",sans-serif;margin:0;background:#f3f4f6;color:#111}header{background:#2563eb;color:#fff;padding:14px;text-align:center;font-size:20px;font-weight:700}nav{display:flex;background:#fff}nav button{flex:1;padding:14px 4px;border:0;background:#fff;font-size:16px}nav button.on{color:#2563eb;border-bottom:3px solid #2563eb;font-weight:700}main{padding:14px;max-width:720px;margin:auto}.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0001}input,select{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}button.act{background:#16a34a;color:#fff;border:0;border-radius:8px;padding:14px;width:100%;font-size:17px;font-weight:700}button.sub{background:#2563eb}button.danger{background:#dc2626}.price{color:#dc2626;font-size:22px;font-weight:800}.muted{color:#666}.row{display:flex;gap:8px}.row button{flex:1;padding:10px;border:0;border-radius:8px;color:#fff}.cat{padding:10px 16px;border-radius:999px;border:1px solid #ccc;background:#fff;margin:4px}.cat.on{background:#2563eb;color:#fff}#reader{width:100%}#msg{white-space:pre-wrap}</style></head>
-<body><header>庫存盤點</header>
+<body><header>盤點系統</header>
 <nav><button data-t="scan" class="on">即時掃描</button><button data-t="list">查庫存</button><button data-t="deduct">扣數量</button><button data-t="move">異動紀錄</button></nav>
 <main>
 <section id="tab-scan"><div class="card"><button class="act" id="startScan">開啟相機掃描</button><div id="reader"></div><p class="muted">對準條碼或 QR 標籤，偵測到會自動帶入商品。</p><div id="scanResult"></div></div></section>
