@@ -10,7 +10,7 @@
 <div class="card"><h3>新增商品</h3><input id="n_name" placeholder="商品名稱"><input id="n_cat" placeholder="分類（例如 HODA保貼）"><input id="n_qty" type="number" placeholder="庫存數量"><input id="n_safe" type="number" placeholder="安全庫存"><input id="n_price" type="number" placeholder="售價"><input id="n_bar" placeholder="原條碼（可空）"><button class="act sub" id="addBtn">新增商品</button></div></section>
 <section id="tab-deduct" hidden><div class="card"><input id="d_code" placeholder="編號或條碼"><button class="act sub" id="findBtn">查詢商品</button><div id="d_info"></div><input id="d_qty" type="number" value="1" min="1"><button class="act" id="sellBtn">賣出扣數量</button><button class="act sub" id="restockBtn" style="margin-top:8px">進貨加數量</button><input id="set_qty" type="number" placeholder="改成這個庫存數量"><button class="act" id="setBtn" style="background:#f59e0b">改數量（盤點修正）</button></div></section>
 <section id="tab-move" hidden><div class="card" id="moves">載入中…</div></section>
-<div class="card" id="msg"></div></main>
+<div class="card" id="msg"></div><button class="act sub" onclick="location.reload()" style="margin:10px 0 30px">重新整理</button></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbx5dARCqgGKMMidaazhhj3GHZk8wOziIdtHyp3x8710ctxobnW3nwP3qYamx9_5Ewg3HQ/exec';
 let products=[],cat='全部',scanner=null,scanning=false,scannerList=null,scanningList=false;
