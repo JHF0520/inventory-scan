@@ -6,19 +6,19 @@
 <nav><button data-t="scan" class="on">即時掃描</button><button data-t="list">查庫存</button><button data-t="deduct">扣數量</button><button data-t="move">異動紀錄</button></nav>
 <main>
 <section id="tab-scan"><div class="card"><button class="act" id="startScan">開啟相機掃描</button><div id="reader"></div><p class="muted">對準條碼或 QR 標籤，偵測到會自動帶入商品。</p><div id="scanResult"></div></div></section>
-<section id="tab-list" hidden><div class="card"><input id="q" placeholder="搜尋編號、名稱、條碼"><div id="cats"></div><div id="products">載入中…</div></div>
+<section id="tab-list" hidden><div class="card"><button class="act" id="startScanList">開啟相機掃描</button><div id="readerList"></div><input id="q" placeholder="搜尋編號、名稱、條碼"><div id="cats"></div><div id="products">載入中…</div></div>
 <div class="card"><h3>新增商品</h3><input id="n_name" placeholder="商品名稱"><input id="n_cat" placeholder="分類（例如 HODA保貼）"><input id="n_qty" type="number" placeholder="庫存數量"><input id="n_safe" type="number" placeholder="安全庫存"><input id="n_price" type="number" placeholder="售價"><input id="n_bar" placeholder="原條碼（可空）"><button class="act sub" id="addBtn">新增商品</button></div></section>
 <section id="tab-deduct" hidden><div class="card"><input id="d_code" placeholder="編號或條碼"><button class="act sub" id="findBtn">查詢商品</button><div id="d_info"></div><input id="d_qty" type="number" value="1" min="1"><button class="act" id="sellBtn">賣出扣數量</button><button class="act sub" id="restockBtn" style="margin-top:8px">進貨加數量</button></div></section>
 <section id="tab-move" hidden><div class="card" id="moves">載入中…</div></section>
 <div class="card" id="msg"></div></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbx5dARCqgGKMMidaazhhj3GHZk8wOziIdtHyp3x8710ctxobnW3nwP3qYamx9_5Ewg3HQ/exec';
-let products=[],cat='全部',scanner=null,scanning=false;
+let products=[],cat='全部',scanner=null,scanning=false,scannerList=null,scanningList=false;
 const $=id=>document.getElementById(id);
 function msg(t){$('msg').textContent=t}
 function api(params){return new Promise((res,rej)=>{const cb='cb'+Date.now()+Math.floor(Math.random()*9999);window[cb]=d=>{delete window[cb];s.remove();d.ok?res(d):rej(new Error(d.error||'錯誤'))};const s=document.createElement('script');s.src=API+'?'+new URLSearchParams({...params,callback:cb});s.onerror=()=>rej(new Error('連線失敗'));document.body.appendChild(s)})}
 function price(p){return p.price>0?'NT$'+p.price:'未定價'}
-function showTab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['scan','list','deduct','move'].forEach(x=>$('tab-'+x).hidden=x!==t);if(t!=='scan')stopScan();if(t==='list')load();if(t==='move')loadMoves()}
+function showTab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['scan','list','deduct','move'].forEach(x=>$('tab-'+x).hidden=x!==t);if(t!=='scan')stopScan();if(t!=='list')stopScanList();if(t==='list')load();if(t==='move')loadMoves()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 async function load(){try{const d=await api({action:'list'});products=d.products||[];renderCats();render()}catch(e){msg(e.message)}}
 function renderCats(){const cs=['全部','保貼','配件',...new Set(products.map(p=>(p.category||'').split(/[／/]/)[0]).filter(Boolean))];$('cats').innerHTML=[...new Set(cs)].map(c=>`<button class="cat ${c===cat?'on':''}" onclick="cat='${c}';renderCats();render()">${c}</button>`).join('')}
@@ -39,3 +39,8 @@ async function stopScan(){if(scanner&&scanning){try{await scanner.stop()}catch(e
 $('startScan').onclick=async()=>{if(scanning)return stopScan();try{scanner=scanner||new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:260}},onScan,()=>{});scanning=true;$('startScan').textContent='停止掃描'}catch(e){msg('相機打不開，請允許相機權限，或改手動輸入編號。')}};
 const init=new URLSearchParams(location.search).get('code');if(init){showTab('deduct');$('d_code').value=init;find()}else load();
 </script></body></html>
+
+<script>
+async function stopScanList(){if(scannerList&&scanningList){try{await scannerList.stop()}catch(e){}scanningList=false;document.getElementById('startScanList').textContent='開啟相機掃描'}}
+document.getElementById('startScanList').onclick=async()=>{if(scanningList)return stopScanList();try{scannerList=scannerList||new Html5Qrcode('readerList');await scannerList.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:260}},async text=>{await stopScanList();const code=extractCode(text);cat='全部';document.getElementById('q').value=code;renderCats();render();msg('已偵測到：'+code)},()=>{});scanningList=true;document.getElementById('startScanList').textContent='停止掃描'}catch(e){msg('相機打不開，請允許相機權限，或改手動輸入編號。')}};
+</script>
